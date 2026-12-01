@@ -12,7 +12,7 @@ const MENU = [
   { href: "/#classes", label: "Анги", roles: ["*"], ready: true },
   { href: "/#teachers", label: "Багш нар", roles: ["*"], ready: true },
   { href: "/my", label: "Миний сургалтууд", roles: ["U"], ready: false },
-  { href: "/requests", label: "Хүсэлтүүд", roles: ["A", "T"], ready: false, green: true },
+  { href: "/requests", label: "Хүсэлтүүд", roles: ["A", "T"], ready: true, green: true },
   { href: "/students", label: "Суралцагч удирдах", roles: ["A", "T"], ready: false, green: true },
   { href: "/announcements", label: "Зарлал удирдах", roles: ["A", "T"], ready: true, green: true },
 ];
