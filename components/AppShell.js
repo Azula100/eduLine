@@ -11,8 +11,9 @@ const MENU = [
   { href: "/#surgalt", label: "Сургалт", roles: ["*"], ready: true },
   { href: "/#classes", label: "Анги", roles: ["*"], ready: true },
   { href: "/#teachers", label: "Багш нар", roles: ["*"], ready: true },
+  { href: "/notices", label: "Зарлал", roles: ["*"], ready: true },
   { href: "/my", label: "Миний сургалтууд", roles: ["U"], ready: false },
-  { href: "/requests", label: "Хүсэлтүүд", roles: ["A", "T"], ready: false, green: true },
+  { href: "/requests", label: "Хүсэлтүүд", roles: ["A", "T"], ready: true, green: true },
   { href: "/students", label: "Суралцагч удирдах", roles: ["A", "T"], ready: false, green: true },
   { href: "/announcements", label: "Зарлал удирдах", roles: ["A", "T"], ready: true, green: true },
 ];
@@ -59,11 +60,11 @@ function Shell({ children }) {
         <header className={s.head}>
           {me?.loggedIn ? (
             <>
-              <button className={s.iconBtn} title="Мэдэгдэл" aria-label="Мэдэгдэл">
+              <Link href="/notices" className={s.iconBtn} title="Зарлал" aria-label="Зарлал">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" />
                 </svg>
-              </button>
+              </Link>
               <button className={s.userBtn} onClick={() => setOpen(!open)}>
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0d4bb5" strokeWidth="2">
                   <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
