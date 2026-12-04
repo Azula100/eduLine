@@ -145,7 +145,7 @@ export default function AdminCourse() {
                 <td>
                   <button onClick={() => toggle(c)}
                     className={`btn btn-sm ${Number(c.status) === 1 ? "btn-success" : "btn-secondary"}`}>
-                    {Number(c.status) === 1 ? "Идэвхтэй" : "Идэвхгүй"}
+                    Number(c.status) === 1 ? "Идэвхтэй" : "Идэвхгүй"
                   </button>
                 </td>
                 <td className="text-end text-nowrap">

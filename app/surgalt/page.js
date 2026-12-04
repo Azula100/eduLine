@@ -59,13 +59,13 @@ export default function SurgaltPage() {
               {isAdmin && (
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button style={{ ...act, color: "#111" }} onClick={() => toggle(x)}>
-                    [{on ? "ИДЭВХТЭЙ" : "ИДЭВХГҮЙ"}]
+                    {on ? "ИДЭВХТЭЙ" : "ИДЭВХГҮЙ"}
                   </button>
                   <button style={{ ...act, color: "#16a34a" }}
                     onClick={() => { setMErr(""); setF({ id: x.surgaltID, ner: x.surgaltNer, delgerengui: x.surgaltDelgerengui || "" }); }}>
-                    [ЗАСАХ]
+                    ЗАСАХ
                   </button>
-                  <button style={{ ...act, color: "#dc2626" }} onClick={() => del(x)}>[УСТГАХ]</button>
+                  <button style={{ ...act, color: "#dc2626" }} onClick={() => del(x)}>УСТГАХ</button>
                 </div>
               )}
             </div>

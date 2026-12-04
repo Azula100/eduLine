@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import PageHead from "@/components/PageHead";
 import { api } from "@/components/http";
@@ -29,6 +29,15 @@ function fillColor(approved, cap) {
   return "#dc2626";
 }
 
+// Серверийн алдааг ойлгомжтой болгох (жишээ нь: foreign key)
+function friendlyError(r) {
+  const text = (r.data && r.data.error) || "";
+  if (r.status === 409 || /foreign key|parent row|fk_pay_order/i.test(text)) {
+    return "Энэ хүсэлттэй төлбөр холбогдсон тул устгах боломжгүй. Төлбөрийг эхлээд цуцлах шаардлагатай.";
+  }
+  return text || `Алдаа (${r.status})`;
+}
+
 export default function RequestsPage() {
   const [list, setList] = useState([]);
   const [filter, setFilter] = useState("");
@@ -43,11 +52,22 @@ export default function RequestsPage() {
   }
   useEffect(() => { load(filter); }, [filter]);   // eslint-disable-line
 
+  // Хамгийн сүүлийн хүсэлт дээрээ. Огноо тэнцүү бол orderID-аар.
+  // (orderDate нь "2026-11-20 12:06" хэлбэртэй тул тэмдэгтээр харьцуулахад зөв ажиллана)
+  const sorted = useMemo(
+    () =>
+      [...list].sort((a, b) => {
+        const d = String(b.orderDate).localeCompare(String(a.orderDate));
+        return d !== 0 ? d : Number(b.orderID) - Number(a.orderID);
+      }),
+    [list]
+  );
+
   async function setStatus(o, status) {
     setErr(""); setMsg(""); setBusy(o.orderID);
     const r = await api(`/api/orders/${o.orderID}`, "PATCH", { status });
     setBusy(null);
-    if (!r.ok) setErr(r.data.error || `Алдаа (${r.status})`);
+    if (!r.ok) setErr(friendlyError(r));
     else setMsg(status === "approved" ? "Хүсэлтийг баталлаа" : "Хүсэлтээс татгалзлаа");
     load();
   }
@@ -56,7 +76,7 @@ export default function RequestsPage() {
     setErr(""); setMsg(""); setBusy(o.orderID);
     const r = await api(`/api/orders/${o.orderID}`, "DELETE");
     setBusy(null);
-    if (!r.ok) setErr(r.data.error || `Алдаа (${r.status})`);
+    if (!r.ok) setErr(friendlyError(r));
     else setMsg("Хүсэлтийг устгалаа");
     load();
   }
@@ -85,12 +105,13 @@ export default function RequestsPage() {
             </tr>
           </thead>
           <tbody>
-            {list.map((o, i) => {
+            {sorted.map((o, i) => {
               const st = STATUS[o.orderStatus] || { text: o.orderStatus, bg: "#eee", color: "#333" };
               const disabled = busy === o.orderID;
               return (
                 <tr key={o.orderID} style={{ background: i % 2 === 0 ? "#f1f1f1" : "#fff" }}>
-                  <td><b>{o.orderID}</b></td>
+                  {/* Дарааллын дугаар (1, 2, 3...). Жинхэнэ orderID зөвхөн hover хийхэд харагдана */}
+                  <td title={`Захиалгын ID: ${o.orderID}`}><b>{i + 1}</b></td>
                   <td>
                     {o.LName} {o.FName}
                     <div className="text-muted small">{o.utas}</div>
@@ -124,7 +145,7 @@ export default function RequestsPage() {
                 </tr>
               );
             })}
-            {list.length === 0 && !err && (
+            {sorted.length === 0 && !err && (
               <tr><td colSpan="7" className="text-center text-muted">Хүсэлт байхгүй байна</td></tr>
             )}
           </tbody>

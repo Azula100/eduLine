@@ -19,15 +19,17 @@ export async function PATCH(req, { params }) {
   } catch (e) { console.error("ORDER STATUS:", e); return fail(e); }
 }
 
-// Сурагч (U): өөрийн pending хүсэлтийг цуцлах
-// Админ, Багш (A, T): rejected хүсэлтийг устгах
 export async function DELETE(_req, { params }) {
   try {
-    const s = await requireRole(["U", "A", "T"]);
+    const s = await requireRole(["A", "T", "U"]);
     if (!s) return deny();
     const { id } = await params;
-    if (s.userStatus === "U") await cancelOrder(Number(id), s.userID);
-    else await deleteOrder(Number(id));
+
+    // Админ/Багш: rejected хүсэлт устгана. Суралцагч: өөрийн pending хүсэлтээ цуцална.
+    const isStaff = !!(await requireRole(["A", "T"]));
+    if (isStaff) await deleteOrder(Number(id));
+    else await cancelOrder(Number(id), s.userID);
+
     return Response.json({ ok: true });
   } catch (e) { console.error("ORDER DELETE:", e); return fail(e); }
 }

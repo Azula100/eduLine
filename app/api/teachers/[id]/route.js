@@ -1,43 +1,38 @@
 import { requireRole, deny } from "@/lib/guard";
-import { editTeacher, setTeacherActive, delTeacher, checkTeacher } from "@/lib/teachers";
+import { updateTeacher, setTeacherActive, deleteTeacher } from "@/lib/teachers";
+
+const fail = (e) =>
+  Response.json({ error: e.status ? e.message : "Серверийн алдаа: " + e.message },
+                { status: e.status || 500 });
 
 export async function PUT(req, { params }) {
   try {
-    if (!(await requireRole(["A"]))) return deny();
+    const s = await requireRole(["A"]);
+    if (!s) return deny();
     const { id } = await params;
-    const b = await req.json();
-    const bad = checkTeacher(b, false);
-    if (bad) return Response.json({ error: bad }, { status: 400 });
-    const n = await editTeacher(id, b);
-    return n ? Response.json({ ok: true }) : Response.json({ error: "Багш олдсонгүй" }, { status: 404 });
-  } catch (e) {
-    return Response.json({ error: "Серверийн алдаа: " + e.message }, { status: 500 });
-  }
+    await updateTeacher(Number(id), await req.json());
+    return Response.json({ ok: true });
+  } catch (e) { console.error("TEACHER UPDATE:", e); return fail(e); }
 }
 
+// Идэвхтэй / идэвхгүй болгох   { isActive: true | false }
 export async function PATCH(req, { params }) {
   try {
-    if (!(await requireRole(["A"]))) return deny();
+    const s = await requireRole(["A"]);
+    if (!s) return deny();
     const { id } = await params;
-    const { status } = await req.json();
-    await setTeacherActive(id, status);
+    const { isActive } = await req.json();
+    await setTeacherActive(Number(id), !!isActive);
     return Response.json({ ok: true });
-  } catch (e) {
-    return Response.json({ error: "Серверийн алдаа: " + e.message }, { status: 500 });
-  }
+  } catch (e) { console.error("TEACHER ACTIVE:", e); return fail(e); }
 }
 
 export async function DELETE(_req, { params }) {
   try {
-    if (!(await requireRole(["A"]))) return deny();
+    const s = await requireRole(["A"]);
+    if (!s) return deny();
     const { id } = await params;
-    await delTeacher(id);
+    await deleteTeacher(Number(id), s.userID);
     return Response.json({ ok: true });
-  } catch (e) {
-    const fk = e.code === "ER_ROW_IS_REFERENCED_2";
-    return Response.json(
-      { error: fk ? "Энэ багшид бүртгэл холбогдсон тул устгах боломжгүй. Идэвхгүй болгоно уу"
-                  : "Серверийн алдаа: " + e.message },
-      { status: fk ? 409 : 500 });
-  }
+  } catch (e) { console.error("TEACHER DELETE:", e); return fail(e); }
 }
